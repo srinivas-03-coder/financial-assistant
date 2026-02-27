@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Finance Assistant | Indian Rupees</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons for aesthetic touch -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #a855f7;
+            --accent: #ec4899;
+            --success: #22c55e;
+            --warning: #eab308;
+            --danger: #ef4444;
+            --bg-dark: #0f172a;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top right, #1e1b4b, #0f172a);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        /* Glassmorphism Classes */
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--primary), var(--secondary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        p.subtitle {
+            color: var(--text-dim);
+            font-size: 1.1rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 900px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            padding: 24px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.5);
+        }
+
+        h2.card-title {
+            font-size: 1.25rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            margin-bottom: 5px;
+        }
+
+        input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            padding: 12px 15px;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+        }
+
+        /* Values styles */
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: block;
+            margin-top: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-savings {
+            color: var(--success);
+        }
+
+        .stat-expenses {
+            color: var(--danger);
+        }
+
+        .stat-income {
+            color: var(--primary);
+        }
+
+        /* Health Score Section */
+        .health-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .health-meter {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin-bottom: 15px;
+        }
+
+        .health-circle {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(var(--primary) 0deg, rgba(255, 255, 255, 0.05) 0deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.5s ease;
+        }
+
+        .health-circle::after {
+            content: "";
+            width: 120px;
+            height: 120px;
+            background: var(--bg-dark);
+            border-radius: 50%;
+            position: absolute;
+        }
+
+        .health-score-val {
+            position: relative;
+            z-index: 2;
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        /* Suggestions */
+        .suggestions-list {
+            margin-top: 15px;
+        }
+
+        .suggestion-item {
+            padding: 12px 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.03);
+            border-left: 4px solid var(--primary);
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideInRight 0.5s ease-out;
+        }
+
+        .suggestion-item.warning {
+            border-left-color: var(--warning);
+        }
+
+        .suggestion-item.success {
+            border-left-color: var(--success);
+        }
+
+        .suggestion-item.info {
+            border-left-color: var(--primary);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            padding-bottom: 20px;
+        }
+
+        /* Charts Container */
+        .chart-container-box {
+            height: 250px;
+            margin-top: 10px;
+            position: relative;
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        /* Print Button Styles */
+        .action-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+            border: 1px solid var(--glass-border);
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Print CSS Rules */
+        @media print {
+            body {
+                background: white;
+                color: black;
+                padding: 0;
+            }
+
+            .glass {
+                background: white;
+                border: 1px solid #ddd;
+                box-shadow: none;
+                backdrop-filter: none;
+                -webkit-backdrop-filter: none;
+            }
+
+            h1,
+            h2,
+            label,
+            p,
+            .subtitle,
+            .health-status,
+            .stat-value,
+            .stat-label {
+                color: black !important;
+                -webkit-text-fill-color: black !important;
+                text-shadow: none !important;
+            }
+
+            h1 {
+                background: none;
+            }
+
+            input {
+                background: transparent;
+                border: 1px solid #ccc;
+                color: black;
+            }
+
+            .action-btn {
+                display: none !important;
+            }
+
+            .dashboard-grid {
+                gap: 15px;
+                display: block;
+                /* Stack on print for better fit */
+            }
+
+            .card {
+                padding: 15px;
+                margin-bottom: 20px;
+                box-shadow: none !important;
+                page-break-inside: avoid;
+                transform: none !important;
+            }
+
+            .health-circle::after {
+                content: none;
+            }
+
+            .health-circle {
+                background: transparent !important;
+                border: 8px solid var(--primary);
+            }
+
+            footer {
+                display: none;
+            }
+
+            /* Make sure charts print correctly */
+            .chart-container-box {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container fade-in-up">
+        <header>
+            <h1>Finance Assistant</h1>
+            <p class="subtitle">Smart Financial Tracking for Indian Students</p>
+            <button onclick="window.print()" class="action-btn">
+                <i data-lucide="printer" size="20"></i> Print Report
+            </button>
+        </header>
+
+        <div class="dashboard-grid">
+            <!-- Section: Income & Summary -->
+            <div class="card glass">
+                <h2 class="card-title"><i data-lucide="wallet" style="color: var(--primary)"></i> Income & Summary</h2>
+                <div class="dashboard-grid" style="grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="input-group">
+                        <label for="monthly-income">Monthly Income (₹)</label>
+                        <input type="number" id="monthly-income" placeholder="0" value="15000">
+                    </div>
+                    <div class="input-group">
+                        <label for="extra-income">Extra Income (₹)</label>
+                        <input type="number" id="extra-income" placeholder="0" value="2000">
+                    </div>
+                </div>
+
+                <div class="summary-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">Total Income</span>
+                        <span class="stat-value stat-income" id="total-income-val">₹0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Total Expenses</span>
+                        <span class="stat-value stat-expenses" id="total-expenses-val">₹0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Savings</span>
+                        <span class="stat-value stat-savings" id="total-savings-val">₹0</span>
+                    </div>
+                </div>
+
+                <div style="margin-top: 25px;">
+                    <h3 style="font-size: 1rem; margin-bottom: 10px; color: var(--text-dim);">Income vs Expenses</h3>
+                    <div class="chart-container-box">
+                        <canvas id="barChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section: Expenses -->
+            <div class="card glass">
+                <h2 class="card-title"><i data-lucide="shopping-cart" style="color: var(--accent)"></i> Monthly Expenses
+                </h2>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="input-group">
+                        <label>Food (₹)</label>
+                        <input type="number" class="expense-input" data-category="Food" value="3000">
+                    </div>
+                    <div class="input-group">
+                        <label>Rent (₹)</label>
+                        <input type="number" class="expense-input" data-category="Rent" value="5000">
+                    </div>
+                    <div class="input-group">
+                        <label>Travel (₹)</label>
+                        <input type="number" class="expense-input" data-category="Travel" value="1000">
+                    </div>
+                    <div class="input-group">
+                        <label>Education (₹)</label>
+                        <input type="number" class="expense-input" data-category="Education" value="2000">
+                    </div>
+                    <div class="input-group" style="grid-column: span 2;">
+                        <label>Other Expenses (₹)</label>
+                        <input type="number" class="expense-input" data-category="Other" value="1000">
+                    </div>
+                </div>
+
+                <div style="margin-top: 25px;">
+                    <h3 style="font-size: 1rem; margin-bottom: 15px; color: var(--text-dim);">Expense Breakdown</h3>
+                    <div class="chart-container-box">
+                        <canvas id="pieChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section: Health Score -->
+            <div class="card glass health-section">
+                <h2 class="card-title"><i data-lucide="shield-check" style="color: var(--success)"></i> Financial Health
+                </h2>
+                <div class="health-meter">
+                    <div class="health-circle" id="health-glow">
+                        <span class="health-score-val" id="score-val">0</span>
+                    </div>
+                </div>
+                <p id="health-status" style="font-weight: 600; margin-bottom: 5px;">Excellent</p>
+                <p id="savings-percent" style="color: var(--text-dim); font-size: 0.9rem;">Savings Rate: 0%</p>
+            </div>
+
+            <!-- Section: Smart Insights -->
+            <div class="card glass">
+                <h2 class="card-title"><i data-lucide="sparkles" style="color: var(--warning)"></i> Smart Insights</h2>
+                <div id="suggestions-container" class="suggestions-list">
+                    <!-- Suggestions will be injected here -->
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Made for Science Day 2026</p>
+        </footer>
+    </div>
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Elements
+        const monthlyIncomeInput = document.getElementById('monthly-income');
+        const extraIncomeInput = document.getElementById('extra-income');
+        const expenseInputs = document.querySelectorAll('.expense-input');
+
+        const totalIncomeEl = document.getElementById('total-income-val');
+        const totalExpensesEl = document.getElementById('total-expenses-val');
+        const totalSavingsEl = document.getElementById('total-savings-val');
+        const savingsPercentEl = document.getElementById('savings-percent');
+        const healthScoreEl = document.getElementById('score-val');
+        const healthStatusEl = document.getElementById('health-status');
+        const healthGlow = document.getElementById('health-glow');
+        const suggestionsContainer = document.getElementById('suggestions-container');
+
+        let pieChart, barChart;
+
+        function initCharts() {
+            const pieCtx = document.getElementById('pieChart').getContext('2d');
+            pieChart = new Chart(pieCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Food', 'Rent', 'Travel', 'Education', 'Other'],
+                    datasets: [{
+                        data: [0, 0, 0, 0, 0],
+                        backgroundColor: ['#6366f1', '#a855f7', '#ec4899', '#22c55e', '#eab308'],
+                        borderWidth: 0,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: '#94a3b8', font: { size: 10 } }
+                        }
+                    }
+                }
+            });
+
+            const barCtx = document.getElementById('barChart').getContext('2d');
+            barChart = new Chart(barCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Monthly Flow'],
+                    datasets: [
+                        {
+                            label: 'Income',
+                            data: [0],
+                            backgroundColor: '#6366f1',
+                            borderRadius: 8
+                        },
+                        {
+                            label: 'Expenses',
+                            data: [0],
+                            backgroundColor: '#ef4444',
+                            borderRadius: 8
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(255,255,255,0.1)' },
+                            ticks: { color: '#94a3b8' }
+                        },
+                        x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        function calculateFinance() {
+            const income = parseFloat(monthlyIncomeInput.value || 0) + parseFloat(extraIncomeInput.value || 0);
+
+            let totalExpenses = 0;
+            const expenseData = [];
+            expenseInputs.forEach(input => {
+                const val = parseFloat(input.value || 0);
+                totalExpenses += val;
+                expenseData.push(val);
+            });
+
+            const savings = income - totalExpenses;
+            const savingsPercent = income > 0 ? (savings / income) * 100 : 0;
+
+            // Update UI Text
+            totalIncomeEl.innerText = `₹${income.toLocaleString('en-IN')}`;
+            totalExpensesEl.innerText = `₹${totalExpenses.toLocaleString('en-IN')}`;
+            totalSavingsEl.innerText = `₹${savings.toLocaleString('en-IN')}`;
+            savingsPercentEl.innerText = `Savings Rate: ${savingsPercent.toFixed(1)}%`;
+
+            // Update Charts
+            pieChart.data.datasets[0].data = expenseData;
+            pieChart.update();
+
+            barChart.data.datasets[0].data = [income];
+            barChart.data.datasets[1].data = [totalExpenses];
+            barChart.update();
+
+            // Calculate Health Score (0-100)
+            // Heuristic: Savings rate 30% is 100 points, debt is 0.
+            let score = Math.min(100, Math.max(0, (savingsPercent / 30) * 100));
+            if (income === 0) score = 0;
+
+            healthScoreEl.innerText = Math.round(score);
+            healthGlow.style.background = `conic-gradient(var(--primary) ${score * 3.6}deg, rgba(255,255,255,0.05) 0deg)`;
+
+            if (score > 80) {
+                healthStatusEl.innerText = "Excellent";
+                healthStatusEl.style.color = "var(--success)";
+            } else if (score > 50) {
+                healthStatusEl.innerText = "Good";
+                healthStatusEl.style.color = "var(--primary)";
+            } else if (score > 20) {
+                healthStatusEl.innerText = "Fair";
+                healthStatusEl.style.color = "var(--warning)";
+            } else {
+                healthStatusEl.innerText = "Critical";
+                healthStatusEl.style.color = "var(--danger)";
+            }
+
+            updateSuggestions(savingsPercent, savings);
+        }
+
+        function updateSuggestions(percent, savings) {
+            suggestionsContainer.innerHTML = '';
+
+            const tips = [];
+
+            if (percent < 20) {
+                tips.push({
+                    text: "Your savings are below 20%. Try to cut down on 'Other' or 'Food' expenses.",
+                    type: 'warning',
+                    icon: 'trending-down'
+                });
+            }
+
+            if (savings > 3000) {
+                tips.push({
+                    text: "Great job! You have more than ₹3,000 in savings. Consider starting a monthly SIP.",
+                    type: 'success',
+                    icon: 'piggy-bank'
+                });
+            }
+
+            // Emergency fund tip (heuristic: fixed suggestion)
+            tips.push({
+                text: "Build an emergency fund worth 3-6 months of your expenses if you haven't already.",
+                type: 'info',
+                icon: 'shield'
+            });
+
+            if (percent > 40) {
+                tips.push({
+                    text: "High savings rate! You are doing excellent. Focus on long-term wealth creation.",
+                    type: 'success',
+                    icon: 'zap'
+                });
+            }
+
+            tips.forEach(tip => {
+                const div = document.createElement('div');
+                div.className = `suggestion-item ${tip.type}`;
+                div.innerHTML = `<i data-lucide="${tip.icon}" size="18"></i> <span>${tip.text}</span>`;
+                suggestionsContainer.appendChild(div);
+            });
+
+            lucide.createIcons();
+        }
+
+        // Event Listeners
+        [monthlyIncomeInput, extraIncomeInput].forEach(input => {
+            input.addEventListener('input', calculateFinance);
+        });
+
+        expenseInputs.forEach(input => {
+            input.addEventListener('input', calculateFinance);
+        });
+
+        // Startup
+        initCharts();
+        calculateFinance();
+
+    </script>
+
+</body>
+
+</html>
